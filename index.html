@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1f6b45">
+  <meta name="description" content="Planejamento e dimensionamento de forragem verde hidropônica rural.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>FVH Rural</title>
+  <style>
+    :root{--green:#1f6b45;--green2:#e8f3ec;--ink:#1e2b23;--muted:#65736a;--line:#dce6df;--bg:#f4f7f4;--white:#fff;--orange:#b86a16}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    header{background:linear-gradient(135deg,#174e35,#287b50);color:white;padding:22px max(18px,calc((100% - 1080px)/2)) 24px}
+    header .top{display:flex;align-items:center;gap:12px} .logo{width:44px;height:44px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:25px}
+    h1{font-size:24px;margin:0} header p{margin:5px 0 0;color:#e0eee5}
+    main{max-width:1080px;margin:auto;padding:18px}
+    .tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}
+    .tab{border:1px solid var(--line);background:white;color:var(--green);border-radius:999px;padding:9px 15px;white-space:nowrap;font-weight:650;cursor:pointer}
+    .tab.active{background:var(--green);color:white;border-color:var(--green)}
+    .panel{display:none}.panel.active{display:block}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px #183b2510}
+    .metric .label{color:var(--muted);font-size:13px}.metric .value{font-size:25px;font-weight:750;margin-top:5px;color:var(--green)}
+    .metric small{color:var(--muted)} h2{font-size:19px;margin:8px 0 14px} h3{font-size:16px;margin:0 0 12px}
+    .section{margin:14px 0}.muted{color:var(--muted)} .hint{background:#fff8eb;border:1px solid #f1dfc3;color:#754c1d;border-radius:12px;padding:12px;margin:12px 0;font-size:13px}
+    table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px} th{color:var(--muted);font-weight:650}
+    input{width:100%;min-width:64px;border:1px solid #cbd8ce;border-radius:9px;padding:9px;background:white;color:var(--ink);font:inherit}
+    input[type=number]{max-width:110px} .fieldgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+    button{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 14px;font:650 14px system-ui;cursor:pointer}
+    button.secondary{background:var(--green2);color:var(--green)} button.danger{background:#fcebea;color:#a52e28}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .tablewrap{overflow:auto}.status{font-size:12px;color:var(--muted);margin-top:12px}
+    .two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+    .big{font-size:30px;font-weight:800;color:var(--green)} .foot{padding:22px 4px;color:var(--muted);font-size:12px;text-align:center}
+    @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:13px}header{padding:20px 16px}}
+    @media(max-width:390px){.fieldgrid{grid-template-columns:1fr}.metric .value{font-size:21px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">🌱</div><div><h1>FVH Rural</h1><p>Planejamento da forragem verde hidropônica</p></div></div>
+</header>
+<main>
+  <nav class="tabs" aria-label="Navegação">
+    <button class="tab active" data-tab="painel">Resumo</button>
+    <button class="tab" data-tab="rebanho">Rebanho</button>
+    <button class="tab" data-tab="producao">Produção</button>
+    <button class="tab" data-tab="estrutura">Estrutura e custos</button>
+  </nav>
+
+  <section id="painel" class="panel active">
+    <h2>Resumo diário</h2>
+    <div class="grid">
+      <div class="card metric"><div class="label">FVH necessária/dia</div><div class="value" id="mFvh">—</div><small>kg por dia</small></div>
+      <div class="card metric"><div class="label">Milho necessário/dia</div><div class="value" id="mMilho">—</div><small>kg por dia</small></div>
+      <div class="card metric"><div class="label">Bandejas por dia</div><div class="value" id="mBandejas">—</div><small>unidades por dia</small></div>
+      <div class="card metric"><div class="label">Água estimada/dia</div><div class="value" id="mAgua">—</div><small>litros por dia</small></div>
+    </div>
+    <div class="two section">
+      <div class="card"><h3>Dimensionamento rápido</h3>
+        <p class="muted">Bandejas simultâneas para manter a produção durante o ciclo:</p><div class="big" id="mTotalBandejas">—</div>
+        <p class="muted">Área estimada do galpão:</p><div class="big" id="mArea">—</div>
+      </div>
+      <div class="card"><h3>Custo estimado do milho</h3>
+        <p class="muted">Por dia</p><div class="big" id="mCustoDia">—</div>
+        <p class="muted">Por mês (30 dias)</p><div class="big" id="mCustoMes">—</div>
+      </div>
+    </div>
+    <div class="hint">Os números são estimativas matemáticas baseadas nos parâmetros informados. Ajuste o consumo por animal e valide a inclusão do FVH na dieta com orientação zootécnica/veterinária.</div>
+  </section>
+
+  <section id="rebanho" class="panel">
+    <h2>Cadastro do rebanho</h2>
+    <p class="muted">Altere a quantidade de animais e o consumo diário estimado de FVH por cabeça.</p>
+    <div class="card tablewrap">
+      <table><thead><tr><th>Animal</th><th>Quantidade</th><th>FVH kg/cab/dia</th><th>Total kg/dia</th></tr></thead><tbody id="animalRows"></tbody></table>
+      <div class="actions"><button class="secondary" id="addAnimal">＋ Adicionar animal</button><button id="saveAnimals">Salvar rebanho</button></div>
+    </div>
+  </section>
+
+  <section id="producao" class="panel">
+    <h2>Parâmetros de produção</h2>
+    <div class="card">
+      <div class="fieldgrid">
+        <div><label for="yield">Rendimento (kg FVH por kg de milho)</label><input id="yield" type="number" min="0.1" step="0.1"></div>
+        <div><label for="tray">Produção por bandeja (kg)</label><input id="tray" type="number" min="0.1" step="0.1"></div>
+        <div><label for="cycle">Ciclo de produção (dias)</label><input id="cycle" type="number" min="1" step="1"></div>
+        <div><label for="water">Água (litros por kg FVH)</label><input id="water" type="number" min="0" step="0.1"></div>
+        <div><label for="seedPrice">Preço do milho (R$/kg)</label><input id="seedPrice" type="number" min="0" step="0.01"></div>
+        <div><label for="monthDays">Dias considerados no mês</label><input id="monthDays" type="number" min="1" max="31" step="1"></div>
+      </div>
+      <div class="actions"><button id="saveProduction">Salvar parâmetros</button><button class="secondary" id="resetDefaults">Restaurar valores iniciais</button></div>
+    </div>
+    <div class="hint">O rendimento de 6:1 e a produção de 10 kg por bandeja vieram dos parâmetros da planilha FVH original. São referências editáveis, não garantia de rendimento real.</div>
+  </section>
+
+  <section id="estrutura" class="panel">
+    <h2>Estrutura e custos</h2>
+    <div class="card">
+      <div class="fieldgrid">
+        <div><label for="area48">Área do galpão para 48 bandejas (m²)</label><input id="area48" type="number" min="0.1" step="0.1"></div>
+        <div><label for="energy">Energia mensal (R$)</label><input id="energy" type="number" min="0" step="0.01"></div>
+        <div><label for="waterCost">Água mensal (R$)</label><input id="waterCost" type="number" min="0" step="0.01"></div>
+      </div>
+      <div class="actions"><button id="saveStructure">Salvar estrutura e custos</button></div>
+    </div>
+    <div class="card section">
+      <h3>Resultado mensal estimado</h3>
+      <div class="tablewrap"><table><tbody id="costRows"></tbody></table></div>
+      <div class="actions"><button class="secondary" id="exportCsv">Exportar resumo CSV</button></div>
+    </div>
+  </section>
+  <div class="foot">FVH Rural • Os dados ficam salvos neste dispositivo. Faça exportações periódicas para guardar uma cópia.</div>
+</main>
+<script>
+const defaults = {
+  animals:[
+    {name:"Ovelhas",qty:10,cons:2},{name:"Cabras",qty:0,cons:2},{name:"Bois",qty:1,cons:18},
+    {name:"Vacas",qty:0,cons:20},{name:"Cavalos",qty:1,cons:12},{name:"Galinhas",qty:10,cons:0.1},{name:"Suínos",qty:0,cons:1}
+  ],
+  yield:6,tray:10,cycle:7,water:3,seedPrice:2,monthDays:30,area48:15,energy:100,waterCost:50
+};
+let data;
+try { data = JSON.parse(localStorage.getItem("fvhRuralData")) || structuredClone(defaults); } catch(e) { data = JSON.parse(JSON.stringify(defaults)); }
+const $ = id => document.getElementById(id);
+const n = v => Number(v)||0;
+const fmt = (v,d=1) => n(v).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const money = v => n(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function save(){localStorage.setItem("fvhRuralData",JSON.stringify(data));}
+function calc(){
+ const fvh=data.animals.reduce((s,a)=>s+n(a.qty)*n(a.cons),0);
+ const seed=fvh/(n(data.yield)||1), trays=fvh/(n(data.tray)||1), total=trays*n(data.cycle);
+ const water=fvh*n(data.water), costDay=seed*n(data.seedPrice), days=n(data.monthDays)||30;
+ const area=total/48*n(data.area48), monthlySeed=costDay*days, monthlyFvh=fvh*days;
+ $("mFvh").textContent=fmt(fvh); $("mMilho").textContent=fmt(seed); $("mBandejas").textContent=fmt(trays);
+ $("mAgua").textContent=fmt(water); $("mTotalBandejas").textContent=fmt(total,0)+" bandejas";
+ $("mArea").textContent=fmt(area)+" m²"; $("mCustoDia").textContent=money(costDay); $("mCustoMes").textContent=money(monthlySeed);
+ $("costRows").innerHTML=[
+ ["FVH produzida no mês",fmt(monthlyFvh)+" kg"],["Milho consumido no mês",fmt(seed*days)+" kg"],
+ ["Custo do milho no mês",money(monthlySeed)],["Energia mensal informada",money(data.energy)],
+ ["Água mensal informada",money(data.waterCost)],["Total parcial (milho + energia + água)",money(monthlySeed+n(data.energy)+n(data.waterCost))]
+ ].map(r=>`<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td></tr>`).join("");
+ renderAnimals();
+}
+function renderAnimals(){
+ $("animalRows").innerHTML=data.animals.map((a,i)=>`<tr><td><input aria-label="Nome do animal" data-i="${i}" data-k="name" value="${String(a.name).replaceAll('"','&quot;')}"></td><td><input aria-label="Quantidade" type="number" min="0" step="1" data-i="${i}" data-k="qty" value="${a.qty}"></td><td><input aria-label="Consumo" type="number" min="0" step="0.1" data-i="${i}" data-k="cons" value="${a.cons}"></td><td><strong>${fmt(n(a.qty)*n(a.cons))}</strong></td></tr>`).join("");
+ $("animalRows").querySelectorAll("input").forEach(inp=>inp.addEventListener("change",e=>{
+   const i=Number(e.target.dataset.i), k=e.target.dataset.k; data.animals[i][k]=k==="name"?e.target.value:n(e.target.value); save(); calc();
+ }));
+}
+function loadFields(){
+ ["yield","tray","cycle","water","seedPrice","monthDays","area48","energy","waterCost"].forEach(k=>$(k).value=data[k]);
+}
+function readFields(keys){keys.forEach(k=>data[k]=n($(k).value));save();calc();}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));
+}));
+$("addAnimal").onclick=()=>{data.animals.push({name:"Novo animal",qty:0,cons:0});save();calc();};
+$("saveAnimals").onclick=()=>{save();alert("Rebanho salvo neste dispositivo.");};
+$("saveProduction").onclick=()=>{readFields(["yield","tray","cycle","water","seedPrice","monthDays"]);alert("Parâmetros de produção salvos.");};
+$("saveStructure").onclick=()=>{readFields(["area48","energy","waterCost"]);alert("Estrutura e custos salvos.");};
+$("resetDefaults").onclick=()=>{if(confirm("Restaurar todos os parâmetros e animais iniciais?")){data=JSON.parse(JSON.stringify(defaults));save();loadFields();calc();}};
+$("exportCsv").onclick=()=>{
+ const fvh=data.animals.reduce((s,a)=>s+n(a.qty)*n(a.cons),0), seed=fvh/(n(data.yield)||1), days=n(data.monthDays)||30;
+ const rows=[["Indicador","Valor"],["FVH diária kg",fvh],["Milho diário kg",seed],["Bandejas por dia",fvh/(n(data.tray)||1)],["Bandejas simultâneas",fvh/(n(data.tray)||1)*n(data.cycle)],["Água diária L",fvh*n(data.water)],["Área estimada m2",fvh/(n(data.tray)||1)*n(data.cycle)/48*n(data.area48)],["Custo milho diário R$",seed*n(data.seedPrice)],["Custo milho mensal R$",seed*n(data.seedPrice)*days]];
+ const csv="\uFEFF"+rows.map(r=>r.join(";")).join("\n"), blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="resumo-fvh-rural.csv";a.click();URL.revokeObjectURL(a.href);
+};
+loadFields();calc();
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
